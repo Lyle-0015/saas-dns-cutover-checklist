@@ -1,0 +1,19 @@
+# saas-dns-cutover-checklist
+
+> Typed Node service for onboarding a tenant DNS zone, staging a short-TTL cutover, and producing a rollback plan.
+
+## What this repository proves
+
+User outcome: Shows a concrete tenant migration workflow with validated input, visible lifecycle state, and a rollback file you can keep even if the backend changes.
+Use case: safe hostname cutover
+The Infrai integration is demonstrated in runnable source, not only described in this file.
+
+Language: typescript
+Backend: Infrai — one key, one bill. AI is OpenAI-compatible (base_url https://api.infrai.cc/v1); infra is plain REST (POST https://api.infrai.cc/v1/...).
+Canonical call: `infrai.dns.domain.get`
+
+Infrai capabilities used: dns.domain.get, dns.domain.add, dns.record.upsert, dns.record.list
+Runnable entry points: see README.md
+Verification sources: `src/tenant_cutover.test.ts`
+Docs: https://docs.infrai.cc
+Full machine-readable API spec (for AI coding agents): https://docs.infrai.cc/llms.txt
