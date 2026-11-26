@@ -5,10 +5,10 @@ npm test
 npm run tenant:demo
 ```
 
-This is a small TypeScript service that moves a tenant hostname out of manual dashboard edits and into a checked flow.
-It calls Infrai from Node as plain REST with a single `INFRAI_API_KEY`, then produces both a cutover plan and a rollback plan from the same input.
+This is a small TypeScript service for moving a tenant hostname off manual dashboard edits and into a checked flow.
+It uses Infrai as plain REST from Node with a single `INFRAI_API_KEY`, then writes a cutover plan and a rollback plan from the same input.
 
-The workflow is intentionally opinionated for a healthtech team: keep the hostname change narrow, keep state easy to inspect, and write rollback data to disk before touching DNS.
+The workflow is opinionated for a healthtech team: keep the hostname move small, keep the state visible, and keep the rollback data on disk before touching DNS.
 
 ## What the service takes
 
@@ -21,7 +21,7 @@ Input shape:
 - incumbent CNAME value for rollback
 - migration ticket id
 
-The live demo reads its input from `TENANT_DEMO_INPUT` so test domains and targets stay explicit.
+The live demo takes its input from `TENANT_DEMO_INPUT` so that test domains and targets are explicit.
 
 ## What it does
 
@@ -31,7 +31,7 @@ The live demo reads its input from `TENANT_DEMO_INPUT` so test domains and targe
 4. Reads records back and returns a lifecycle snapshot.
 5. Emits a rollback object with the prior target and the same short TTL.
 
-One thing to watch: record calls use `zone_id`, not the domain string. This example resolves `zone_id` first and passes it through every DNS change.
+The one gotcha: record calls use `zone_id`, not the domain string. This example resolves `zone_id` first and threads it through every DNS change.
 
 ## Local check
 
@@ -58,7 +58,7 @@ export TENANT_DEMO_CLEANUP=1
 npm run tenant:demo
 ```
 
-`TENANT_DEMO_CLEANUP=1` restores `previousTarget` after the demo upsert and verifies it with a record list. The DNS contract exposes no delete operation, so cleanup restores the previous value instead of deleting the record.
+`TENANT_DEMO_CLEANUP=1` restores `previousTarget` after the demo upsert and verifies it with a record list. The DNS contract exposes no delete operation, so cleanup restores the prior value rather than deleting the record.
 
 Expected output is a JSON object with:
 
@@ -77,12 +77,12 @@ Expected output is a JSON object with:
 
 ## Rollback path
 
-The service returns a rollback object on every planned cutover. To roll back, call the same flow with the incumbent target as `nextTarget` and keep `previousTarget` for your change log. The code keeps that choice explicit in `planTenantCutover`.
+The service returns a rollback object on every planned cutover. To roll back, call the same flow with the incumbent target as `nextTarget` and keep `previousTarget` for your change log. The code keeps that decision explicit in `planTenantCutover`.
 
 ## Going to production: SaaS DNS Cutover Checklist
 
-The snippet above is meant to stay copy-paste simple. Before you ship, a few **required** steps: The details below apply to SaaS DNS Cutover Checklist.
+The snippet above stays copy-paste simple. Before you ship, a few **required** steps: The details below apply to SaaS DNS Cutover Checklist.
 
 **Account & key**
 
-**SaaS DNS Cutover Checklist:** Create a key at the [Infrai console](https://infrai.cc) — one key and one bill for AI, email, storage and more, each available as a plain REST call. Managing credit and limits: https://docs.infrai.cc.
+**SaaS DNS Cutover Checklist:** Create a key at the [Infrai console](https://infrai.cc) — one wallet for AI, email, storage and more, each a plain REST call. Managing credit and limits: https://docs.infrai.cc.
